@@ -57,22 +57,6 @@
 #include "sys/x-errno.h"
 #include "sys/x-alloca.h"
 
-/*************************************************************************
- * internal types
- ************************************************************************/
-
-/*****************************************************************************/
-
-static inline struct afb_api_x3 *to_api_x3(struct afb_api_common *comapi)
-{
-	return (struct afb_api_x3*)comapi;
-}
-
-static inline struct afb_api_common *from_api_x3(struct afb_api_x3 *api)
-{
-	return (struct afb_api_common*)api;
-}
-
 /******************************************************************************
  ******************************************************************************
  ******************************************************************************
@@ -236,7 +220,13 @@ afb_api_common_vverbose(
 	if (!fmt || vasprintf(&p, fmt, args) < 0)
 		rp_vverbose(level, file, line, function, fmt, args);
 	else {
-		rp_verbose(level, file, line, function, (rp_verbose_is_colorized() == 0 ? "[API %s] %s" : RP_VERBOSE_COLOR_API "[API %s]" RP_VERBOSE_COLOR_DEFAULT " %s"), comapi->name, p);
+		int color = rp_verbose_is_colorized();
+		rp_verbose(level, file, line, function,
+		           "%s[API %s]%s %s",
+		           color ? RP_VERBOSE_COLOR_API : "",
+		           comapi->name,
+		           color ? RP_VERBOSE_COLOR_DEFAULT : "",
+		           p);
 		free(p);
 	}
 }

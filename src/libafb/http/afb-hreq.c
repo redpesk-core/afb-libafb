@@ -196,7 +196,7 @@ static void set_response_cookie(struct afb_hreq *hreq, struct MHD_Response *resp
 	int rc;
 	char cookie[SIZE_COOKIE_BUFFER + 1];
 	const char *uuid;
-	int res;
+	enum MHD_Result res;
 
 	/* search the uuid of the session if any */
 	uuid = hreq->comreq.session ? afb_session_uuid(hreq->comreq.session) : NULL;
@@ -769,7 +769,8 @@ const char *afb_hreq_get_cookie(struct afb_hreq *hreq, const char *name)
 const char *afb_hreq_get_argument(struct afb_hreq *hreq, const char *name)
 {
 	struct hreq_data *data = get_data(hreq, name, 0);
-	return data ? data->value : MHD_lookup_connection_value(hreq->connection, MHD_GET_ARGUMENT_KIND, name);
+	return data != NULL ? data->value
+		: MHD_lookup_connection_value(hreq->connection, MHD_GET_ARGUMENT_KIND, name);
 }
 
 const char *afb_hreq_get_header(struct afb_hreq *hreq, const char *name)
@@ -798,7 +799,7 @@ int afb_hreq_post_add(struct afb_hreq *hreq, const char *key, const char *data, 
 {
 	void *p;
 	struct hreq_data *hdat = get_data(hreq, key, 1);
-	if (hdat->path != NULL) {
+	if (hdat == NULL || hdat->path != NULL) {
 		return 0;
 	}
 	p = realloc(hdat->value, hdat->length + size + 1);
@@ -874,6 +875,8 @@ int afb_hreq_post_add_file(struct afb_hreq *hreq, const char *key, const char *f
 	ssize_t sz;
 	struct hreq_data *hdat = get_data(hreq, key, 1);
 
+	if (hdat == NULL)
+		return 0;
 	if (hdat->value == NULL) {
 		hdat->value = strdup(file);
 		if (hdat->value == NULL)

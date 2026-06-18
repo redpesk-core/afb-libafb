@@ -1278,7 +1278,7 @@ static int incall_unsubscribe_cb(struct afb_req_common *comreq, struct afb_evt *
 	rc = send_event_unsubscribe(stub, req->callid, afb_evt_id(evt));
 	rc2 = stub->listener == NULL ? 0 : afb_evt_listener_remove(stub->listener, evt, 0, 0);
 	if (rc2 > 0)
-		rc2 = remove_event(stub, afb_evt_fullname(evt), afb_evt_id(evt));
+		/*rc2 =*/ remove_event(stub, afb_evt_fullname(evt), afb_evt_id(evt));
 	if (rc >= 0)
 		rc = emit(stub);
 	if (rc < 0)

@@ -137,7 +137,7 @@ static struct u16id2ptr *opacifier;
 
 #define TEST_FLAGS(data,flag)  (__atomic_load_n(&((data)->flags), __ATOMIC_RELAXED) & (flag))
 #define SET_FLAGS(data,flag)   (__atomic_or_fetch(&((data)->flags), flag, __ATOMIC_RELAXED))
-#define UNSET_FLAGS(data,flag) (__atomic_and_fetch(&((data)->flags), ~flag, __ATOMIC_RELAXED))
+#define UNSET_FLAGS(data,flag) (__atomic_and_fetch(&((data)->flags), (uint16_t)(~flag), __ATOMIC_RELAXED))
 
 #define IS_VALID(data)         TEST_FLAGS(data,FLAG_IS_VALID)
 #define SET_VALID(data)        SET_FLAGS(data,FLAG_IS_VALID)

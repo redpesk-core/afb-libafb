@@ -128,13 +128,14 @@ int afb_websock_remove(
 			return X_ENOENT;
 		if (is_default_protodef(protodef))
 			return 0;
-		if (name == NULL || strcmp(name, protodef->name) == 0) {
+		if (name != NULL && strcmp(name, protodef->name) != 0)
+			head = &protodef->next;
+		else {
 			*head = protodef->next;
 			free(protodef);
 			if (name != NULL)
 				return 0;
 		}
-		head = &protodef->next;
 	}
 }
 

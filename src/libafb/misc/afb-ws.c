@@ -384,7 +384,7 @@ static ssize_t aws_writev(struct afb_ws *ws, const struct iovec *iov, int iovcnt
 				return -1;
 		} else {
 			dsz -= rc;
-			if (dsz == 0)
+			if (dsz <= 0)
 				return sz; /* all is read */
 
 			/* skip fully written blocs */

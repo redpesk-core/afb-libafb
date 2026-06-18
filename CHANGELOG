@@ -3,6 +3,7 @@ version 5.7.5
 
   fix
    - fix check of the supported interface revision (#9221)
+   - fix issues reported by analysing tools
 
   change
    - modernisation of afb-supervision

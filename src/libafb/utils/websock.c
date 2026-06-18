@@ -162,8 +162,10 @@ static ssize_t ws_writev_masked(struct websock *ws, const struct iovec *iov, int
 			iptr = ((char*)iov[idx].iov_base) + off;
 			avail = iov[idx].iov_len - off;
 			/* masked size */
-			if (remain < avail)
+			if (remain < avail) {
 				sz = remain;
+				off += remain;
+			}
 			else {
 				sz = avail;
 				/* and shift to next iov */
@@ -171,7 +173,6 @@ static ssize_t ws_writev_masked(struct websock *ws, const struct iovec *iov, int
 				idx++;
 			}
 			mask = domask(mask, iptr, optr, sz);
-			lociov.iov_len += sz;
 			optr = ((char*)optr) + sz;
 			remain -= sz;
 		}

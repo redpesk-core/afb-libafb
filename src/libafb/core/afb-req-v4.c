@@ -31,7 +31,7 @@
 
 #include <rp-utils/rp-verbose.h>
 
-#include "afb-v4-itf.h"
+#include "core/afb-v4-itf.h"
 
 #include "sys/x-errno.h"
 #include "core/afb-apiset.h"

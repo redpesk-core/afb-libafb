@@ -197,7 +197,12 @@ make_call_req(
 		/* error! out of memory */
 		afb_data_array_unref(nparams, params);
 		RP_ERROR("out of memory");
+#if WITH_AFB_CALL_SYNC
+		if (callback != NULL)
+			callback(closure1, closure2, closure3, X_ENOMEM, 0, NULL);
+#else
 		callback(closure1, closure2, closure3, X_ENOMEM, 0, NULL);
+#endif
 		return NULL;
 	}
 
@@ -303,7 +308,6 @@ process_sync(
 	if (req != NULL) {
 		rc = afb_req_common_enter_sync(&req->comreq, status, nreplies, replies, call_sync, req);
 		afb_req_common_unref(&req->comreq);
-
 	}
 
 	if (rc < 0) {

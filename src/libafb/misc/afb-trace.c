@@ -1375,7 +1375,7 @@ static void addhooks(struct desc *desc)
 
 	for (i = 0 ; i < Trace_Type_Count ; i++) {
 		if (desc->flags[i])
-			addhook(desc, i);
+			addhook(desc, (enum trace_type)i);
 	}
 }
 

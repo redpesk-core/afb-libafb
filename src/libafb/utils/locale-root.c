@@ -903,9 +903,9 @@ const char *locale_root_get_path(struct locale_root *root)
 	return root->path;
 }
 
-static int _locale_root_build_(struct locale_root *root, const char *filename, char *buffer)
+static int _locale_root_build_(struct locale_root *root, const char *filename, char buffer[PATH_MAX])
 {
-	return sprintf(buffer, "%s/%s", root->path, filename);
+	return snprintf(buffer, PATH_MAX, "%s/%s", root->path, filename);
 }
 
 int locale_root_open(struct locale_root *root, const char *filename, int flags, const char *locale)
@@ -947,7 +947,9 @@ struct locale_root *locale_root_create(int dirfd)
 	char buffer[50];
 	char path[PATH_MAX];
 	snprintf(buffer, sizeof buffer, "/proc/self/fd/%d", dirfd);
-	sz = readlink(buffer, path, sizeof path);
+	sz = readlink(buffer, path, sizeof path - 1);
+	if (sz < 0)
+		return NULL;
 	path[sz] = 0;
 	return locale_root_create_at(dirfd, path);
 }

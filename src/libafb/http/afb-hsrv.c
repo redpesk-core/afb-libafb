@@ -143,7 +143,7 @@ static mhd_result_t access_handler(
 		size_t *upload_data_size,
 		void **recordreq)
 {
-	int rc;
+	enum MHD_Result hrc;
 	struct afb_hreq *hreq;
 	enum afb_method method;
 	struct afb_hsrv *hsrv;
@@ -175,7 +175,7 @@ static mhd_result_t access_handler(
 		hreq->hsrv = hsrv;
 		hreq->cacheTimeout = hsrv->cache_to;
 		hreq->connection = connection;
-		hreq->method = method;
+		hreq->method = (int)method;
 		hreq->version = version;
 		hreq->lang = MHD_lookup_connection_value(connection, MHD_HEADER_KIND, MHD_HTTP_HEADER_ACCEPT_LANGUAGE);
 		hreq->tail = hreq->url = url;
@@ -237,9 +237,9 @@ static mhd_result_t access_handler(
 
 	/* flush the data */
 	if (hreq->postform != NULL) {
-		rc = MHD_destroy_post_processor(hreq->postform);
+		hrc = MHD_destroy_post_processor(hreq->postform);
 		hreq->postform = NULL;
-		if (rc == MHD_NO) {
+		if (hrc == MHD_NO) {
 			RP_ERROR("error detected in POST processing");
 			afb_hreq_reply_error(hreq, MHD_HTTP_BAD_REQUEST);
 			return MHD_YES;
@@ -770,9 +770,10 @@ static int hsrv_itf_connect(struct hsrv_itf *itf);
 static void hsrv_itf_callback(struct ev_fd *efd, int fd, uint32_t revents, void *closure)
 {
 	struct hsrv_itf *itf = closure;
-	int fdc, sts;
+	int fdc;
 	struct sockaddr addr;
 	socklen_t lenaddr;
+	enum MHD_Result hrc;
 
 	if ((revents & EV_FD_HUP) != 0) {
 		RP_ERROR("disconnection for server %s: %m", itf->uri);
@@ -784,8 +785,8 @@ static void hsrv_itf_callback(struct ev_fd *efd, int fd, uint32_t revents, void 
 		if (fdc < 0)
 			RP_ERROR("can't accept connection to %s: %m", itf->uri);
 		else {
-			sts = MHD_add_connection(itf->hsrv->httpd, fdc, &addr, lenaddr);
-			if (sts != MHD_YES) {
+			hrc = MHD_add_connection(itf->hsrv->httpd, fdc, &addr, lenaddr);
+			if (hrc != MHD_YES) {
 				RP_ERROR("can't add incoming connection to %s: %m", itf->uri);
 				close(fdc);
 			}

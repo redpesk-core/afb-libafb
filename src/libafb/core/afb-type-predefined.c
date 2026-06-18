@@ -491,7 +491,6 @@ static int str_to_json_c(
 		else {
 			len = (int)sz - 1;
 			tok = json_tokener_new();
-			sts = tok != NULL;
 			if (tok == NULL)
 				rc = X_ENOMEM;
 			else {

@@ -76,8 +76,10 @@ static void indicate(const char *key)
 	snprintf(filename, sizeof filename, "/tmp/afb-debug-%ld", (long)getpid());
 	if (key) {
 		fd = creat(filename, 0644);
-		write(fd, key, strlen(key));
-		close(fd);
+		if (fd >= 0) {
+			write(fd, key, strlen(key));
+			close(fd);
+		}
 	} else {
 		unlink(filename);
 	}

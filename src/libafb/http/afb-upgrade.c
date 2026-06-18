@@ -120,13 +120,14 @@ int afb_upgrade_remove(
 			return X_ENOENT;
 		if (is_default_upgradedef(upgdef))
 			return 0;
-		if (name == NULL || strcmp(name, upgdef->name) == 0) {
+		if (name != NULL && strcmp(name, upgdef->name) != 0)
+			head = &upgdef->next;
+		else {
 			*head = upgdef->next;
 			free(upgdef);
 			if (name != NULL)
 				return 0;
 		}
-		head = &upgdef->next;
 	}
 }
 

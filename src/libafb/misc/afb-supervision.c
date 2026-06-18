@@ -88,6 +88,7 @@ static struct afb_api_itf supervision_api_itf =
 
 /* the supervisor link */
 static struct afb_stub_ws *supervisor;
+static enum { IDLE, CONNECTING, CONNECTED } state = IDLE;
 
 #if WITH_AFB_TRACE
 /* the trace api */
@@ -162,20 +163,24 @@ static void try_connect_supervisor()
 	x_mutex_lock(&mutex);
 
 	/* needs to connect? */
-	if (supervisor || !supervision_apiset)
-		goto end;
+	if (state != IDLE || supervision_apiset == NULL) {
+		x_mutex_unlock(&mutex);
+		return;
+	}
+	state = CONNECTING;
+	x_mutex_unlock(&mutex);
 
 	/* check existing path */
 	if (supervisor_socket_path[0] != '@' && access(supervisor_socket_path, F_OK)) {
 		RP_INFO("Can't acces socket path %s: %m", supervisor_socket_path);
-		goto end;
+		return;
 	}
 
 	/* socket connection */
 	fd = open_supervisor_socket(supervisor_socket_path);
 	if (fd < 0) {
 		RP_INFO("Can't connect supervision socket to %s: %m", supervisor_socket_path);
-		goto end;
+		return;
 	}
 
 	/* negotiation */
@@ -183,29 +188,29 @@ static void try_connect_supervisor()
 	do { srd = read(fd, &initiator, sizeof initiator); } while(srd < 0 && errno == EINTR);
 	if (srd < 0) {
 		RP_ERROR("Can't read supervisor %s: %m", supervisor_socket_path);
-		goto end2;
+		goto error;
 	}
 	if ((size_t)srd != sizeof initiator) {
 		RP_ERROR("When reading supervisor %s: %m", supervisor_socket_path);
-		goto end2;
+		goto error;
 	}
 	if (strnlen(initiator.interface, sizeof initiator.interface) == sizeof initiator.interface) {
 		RP_ERROR("Bad interface of supervisor %s", supervisor_socket_path);
-		goto end2;
+		goto error;
 	}
 	if (strcmp(initiator.interface, AFB_SUPERVISOR_INTERFACE_1)) {
 		RP_ERROR("Unknown interface %s for supervisor %s", initiator.interface, supervisor_socket_path);
-		goto end2;
+		goto error;
 	}
 	if (strnlen(initiator.extra, sizeof initiator.extra) == sizeof initiator.extra) {
 		RP_ERROR("Bad extra of supervisor %s", supervisor_socket_path);
-		goto end2;
+		goto error;
 	}
 
 	/* interprets extras */
 	if (!strcmp(initiator.extra, "CLOSE")) {
 		RP_NOTICE("Supervisor asks to CLOSE");
-		goto end2;
+		goto error;
 	}
 #if WITH_AFB_DEBUG
 	if (!strcmp(initiator.extra, "WAIT")) {
@@ -218,18 +223,23 @@ static void try_connect_supervisor()
 
 	/* make the supervisor link */
 	supervisor = afb_stub_ws_create_server(fd, 1, supervision_apiname, supervision_apiset);
-	if (!supervisor) {
+	if (supervisor == NULL) {
 		RP_ERROR("Creation of supervisor failed: %m");
-		goto end;
+		goto error2;
 	}
 	afb_stub_ws_set_on_hangup(supervisor, on_supervisor_hangup);
 
 	/* successful termination */
-	goto end;
+	x_mutex_lock(&mutex);
+	state = CONNECTED;
+	x_mutex_unlock(&mutex);
+	return;
 
-end2:
+error:
 	close(fd);
-end:
+error2:
+	x_mutex_lock(&mutex);
+	state = IDLE;
 	x_mutex_unlock(&mutex);
 }
 
@@ -398,10 +408,10 @@ static void process(struct afb_req_common *req, struct json_object *args)
 {
 	int i;
 	struct json_object *list;
-	const char *uuid;
-	struct afb_session *session;
 	int rc;
 #if WITH_SUPERVISION_DO
+	const char *uuid;
+	struct afb_session *session;
 	struct json_object *sub;
 	const char *api, *verb;
 #endif
