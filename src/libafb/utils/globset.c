@@ -124,7 +124,7 @@ static unsigned normhash(const char *from, char *to)
  * in the dictionary.
  *
  * @param set the set that has to grow if needed
- * @return 0 in case of success or -1 on case of error
+ * @return 0 if not grown, 1 if grown or X_ENOMEM or X_EOVERFLOW
  */
 static int grow(struct globset *set)
 {
@@ -266,15 +266,23 @@ int globset_add(
 	pat = alloca(1 + len);
 	hash = normhash(pattern, pat);
 
-	/* grows if needed */
-	if (hash && grow(set))
-		return -1;
-
 	/* search */
 	ph = search(set, pat, hash, &pph);
 	if (ph)
 		/* found */
 		return X_EEXIST;
+
+	/* grows if needed */
+	if (hash) {
+		int rc = grow(set);
+		if (rc < 0)
+			return rc;
+		if (rc > 0 || pph == NULL) {
+			pph = &set->exacts[hash & set->gmask];
+			while (*pph != NULL)
+				pph = &(*pph)->next;
+		}
+	}
 
 	/* not found, create it */
 	ph = malloc(1 + len + sizeof *ph);
