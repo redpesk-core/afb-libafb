@@ -237,7 +237,7 @@ START_TEST (test_functional)
 	sa.closure = NULL;
 	sa.group = NULL;
 
-	int rc, i, test_val, checksum;
+	int rc, i, test_val;
 
 	/* initialisation */
 	declset = afb_apiset_create("test-apiv3-decl", 1);
@@ -331,11 +331,9 @@ START_TEST (test_functional)
 		rc = afb_type_register(&type1, "type1", 0, 0, 0);
 		ck_assert_int_eq(rc, 0);
 	}
-	checksum = 0;
 	int data_closure = 0;
 	for(i=1; i<=NBPARAMS;  i++){
 		rc = afb_data_create_raw(&params[i-1], type1, NULL, 0, dataClosureCB, &data_closure);
-		checksum += i;
 	}
 
 	fprintf(stderr, "\n### try to broadcast event befor starting api...\n");
@@ -449,7 +447,7 @@ START_TEST (test_listeners)
 
 	struct afb_evt * evt;
 
-	int rc, i, test_val, checksum;
+	int rc, i, test_val;
 
 	/* initialisation */
 	declset = afb_apiset_create("test-apiv3-decl", 1);
@@ -477,11 +475,9 @@ START_TEST (test_listeners)
 		rc = afb_type_register(&type1, "type1", 0, 0, 0);
 		ck_assert_int_eq(rc, 0);
 	}
-	checksum = 0;
 	int data_closure = 0;
 	for(i=1; i<=NBPARAMS;  i++){
 		rc = afb_data_create_raw(&params[i-1], type1, NULL, 0, dataClosureCB, &data_closure);
-		checksum += i;
 	}
 
 #if WITH_AFB_HOOK
