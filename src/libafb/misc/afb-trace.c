@@ -171,12 +171,11 @@ static void ctxt_error(char **errors, const char *format, ...)
 	buffer[len++] = '\n';
 	buffer[len++] = 0;
 
-	errs = *errors;
-	sz = errs ? strlen(errs) : 0;
-	errs = realloc(errs, sz + (size_t)len);
-	if (errs) {
-		memcpy(errs + sz, buffer, (size_t)len);
+	sz = *errors != NULL ? strlen(*errors) : 0;
+	errs = realloc(*errors, sz + (size_t)len);
+	if (errs != NULL) {
 		*errors = errs;
+		memcpy(errs + sz, buffer, (size_t)len);
 	}
 }
 

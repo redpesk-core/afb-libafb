@@ -425,7 +425,7 @@ data_release(
 	struct afb_data *data
 ) {
 	int hasref;
-	struct afb_data *iter, *next, *head, *tail, *rest;
+	struct afb_data *iter, *next, *head, *tail, *dead;
 
 #if PREFER_MEMORY /* this optimisation reduce the use of memory but is slower */
 	data_purge_duplicates(data);
@@ -441,10 +441,14 @@ data_release(
 
 	/* cleanup if no more refence to the cvt */
 	if (!hasref) {
-		/* split in two parts */
+		/*
+		 * split the convert list in two parts:
+		 * head ... tail is the list of alive data -> ring
+		 * dead is the list of dead data
+		 */
 		head = NULL;
 		tail = NULL;
-		rest = NULL;
+		dead = NULL;
 		iter = data;
 		do {
 			next = iter->cvt;
@@ -457,8 +461,8 @@ data_release(
 			}
 			else {
 				/* candidate to direct removal */
-				iter->cvt = rest;
-				rest = iter;
+				iter->cvt = dead;
+				dead = iter;
 			}
 			iter = next;
 		} while (iter != data);
@@ -468,12 +472,11 @@ data_release(
 			head->cvt = tail;
 
 		/* destroys the removed part */
-		iter = rest;
-		while (iter != NULL) {
-			next = iter->cvt;
-			iter->cvt = iter;
-			data_destroy(iter);
-			iter = next;
+		while (dead != NULL) {
+			next = dead->cvt;
+			dead->cvt = dead;
+			data_destroy(dead);
+			dead = next;
 		}
 	}
 }

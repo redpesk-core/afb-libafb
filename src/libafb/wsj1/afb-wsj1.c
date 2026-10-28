@@ -365,7 +365,7 @@ static struct afb_wsj1_msg *wsj1_msg_make(struct afb_wsj1 *wsj1, char *text, siz
 		if (n != 4 && n != 5) goto bad_header;
 		msg->id = wsj1_msg_parse_string(text, items[1][0], items[1][1]);
 		msg->api = wsj1_msg_parse_string(text, items[2][0], items[2][1]);
-		verb = strchr(msg->api, '/');
+		verb = strchr((char*)msg->api, '/');
 		if (verb == NULL) {
 			msg->verb = msg->api;
 			msg->api = NULL;
