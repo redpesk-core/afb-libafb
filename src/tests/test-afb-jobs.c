@@ -38,6 +38,9 @@
 #include "core/afb-jobs.h"
 #include "core/afb-sig-monitor.h"
 
+/* this program use infinite loop for testing coercition of timeout */
+#pragma GCC diagnostic ignored "-Wanalyzer-infinite-loop"
+
 /*********************************************************************/
 
 void nsleep(long usec) /* like nsleep */
@@ -70,7 +73,7 @@ void timeout_test_job(int sig, void * arg){
 		gval+=2;
 		for(;;);
 		gval++;
-	}
+}
 	else if ( sig == SIGALRM || sig == SIGABRT ) {
 		gval *= -1;
 		gsig = sig;

@@ -36,6 +36,9 @@
 
 #include "sys/ev-mgr.h"
 
+/* leaking of file descriptors in these tests is not a problem */
+#pragma GCC diagnostic ignored "-Wanalyzer-fd-leak"
+
 /*********************************************************************/
 
 START_TEST (basic)

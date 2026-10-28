@@ -25,6 +25,9 @@
 #include <errno.h>
 #include <stdint.h>
 
+/* this program use jumping through null for generating a SIGSEGV */
+#pragma GCC diagnostic ignored "-Wanalyzer-jump-through-null"
+
 /**************************************************************************/
 /**************************************************************************/
 /***           BINDINGS V4                                              ***/
