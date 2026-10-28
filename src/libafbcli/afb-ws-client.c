@@ -521,28 +521,30 @@ struct afb_wsj1 *afb_ws_client_connect_wsj1(struct sd_event *eloop, const char *
 
 /*****************************************************************************************************************************/
 
-static int sockopenpref(const char *uri, int server, const char *prefix, const char *scheme)
+static int sockopenpref(int *pfd, const char *uri, int server, const char *prefix, const char *scheme)
 {
 	int mfd, fd;
-	size_t len;
+	size_t len = 0;
+#if WITH_GNUTLS
+	int tls = 0;
+#endif
 
-	len = strlen(prefix);
-	if (strncasecmp(uri, prefix, len))
-		return 0;
+	if (prefix == NULL)
+		fd = afb_socket_open_scheme(uri, server, NULL);
+	else {
+		len = strlen(prefix);
+		if (strncasecmp(uri, prefix, len))
+			return 0;
 
 #if WITH_GNUTLS
-	int tls = uri[len] == 's' || uri[len] == 'S';
-	len += !!tls;
+		tls = uri[len] == 's' || uri[len] == 'S';
+		len += !!tls;
 #endif
-	if (uri[len] != ':')
-		return 0;
-	len += uri[len + 1] == '/' && uri[len + 2] == '/' ? 3 : 1;
+		if (uri[len] != ':')
+			return 0;
+		len += uri[len + 1] == '/' && uri[len + 2] == '/' ? 3 : 1;
 
-	fd = afb_socket_open_scheme(&uri[len], server, scheme ?: prefix);
-	if (fd == 0) {
-		mfd = fd;
-		fd = dup(mfd);
-		close(mfd);
+		fd = afb_socket_open_scheme(&uri[len], server, scheme ?: prefix);
 	}
 #if WITH_GNUTLS
 	if (fd > 0 && tls) {
@@ -554,24 +556,30 @@ static int sockopenpref(const char *uri, int server, const char *prefix, const c
 			afb_ev_mgr_prepare();
 	}
 #endif
-	return fd;
+	*pfd = fd;
+	return fd < 0 ? fd : fd >= 0;
 }
 
 static int sockopen(struct sd_event *eloop, const char *uri, int server)
 {
-	int rc;
+	int rc, fd = -1;
 
 	/* ensure connectable */
 	rc = afb_ws_client_connect_to_sd_event(eloop);
 	if (rc >= 0) {
-		rc = sockopenpref(uri, server, "ws", "tcp");
-		rc = rc ?: sockopenpref(uri, server, "http", "tcp");
-		rc = rc ?: sockopenpref(uri, server, "tcp", 0);
-		rc = rc ?: sockopenpref(uri, server, "unix", 0);
-		rc = rc ?: sockopenpref(uri, server, "sd", 0);
-		rc = rc ?: afb_socket_open_scheme(uri, server, 0);
+		rc = sockopenpref(&fd, uri, server, "ws", "tcp");
+		if (rc == 0)
+			rc = sockopenpref(&fd, uri, server, "http", "tcp");
+		if (rc == 0)
+			rc = sockopenpref(&fd, uri, server, "tcp", NULL);
+		if (rc == 0)
+			rc = sockopenpref(&fd, uri, server, "unix", NULL);
+		if (rc == 0)
+			rc = sockopenpref(&fd, uri, server, "sd", NULL);
+		if (rc == 0)
+			rc = sockopenpref(&fd, uri, server, NULL, NULL);
 	}
-	return rc;
+	return rc > 0 ? fd : rc;
 }
 
 /*****************************************************************************************************************************/
