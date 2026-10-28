@@ -209,12 +209,24 @@ else(ZEPHYR_BASE)
 
 	SET(WITH_ZEPHYR NO)
 
-	add_compile_options(-fPIC)
 	link_libraries(-Wl,--as-needed -Wl,--gc-sections -Wl,--no-undefined)
 
-	add_compile_options(-Wall -Wextra -Wconversion -Wincompatible-pointer-types)
-	add_compile_options(-Wno-unused-parameter) # frankly not using a parameter does it care?
-	add_compile_options(-Wsign-compare -Wsign-conversion)
+	add_compile_options(
+		-g
+		-Wall
+		-Werror=format-security
+		-Wextra
+		-Wconversion
+		-Wincompatible-pointer-types
+		-Wno-unused-parameter
+		-Wsign-compare
+		-Wsign-conversion
+		-ffunction-sections
+		-fdata-sections
+		-fanalyzer
+		-fPIC
+		-pipe
+	)
 	add_compile_options(
 		$<$<C_COMPILER_ID:GNU>:-Werror=maybe-uninitialized>
 		$<$<CXX_COMPILER_ID:GNU>:-Werror=maybe-uninitialized>
@@ -222,16 +234,18 @@ else(ZEPHYR_BASE)
 		$<$<CXX_COMPILER_ID:Clang>:-Werror=sometimes-uninitialized>
 		$<$<COMPILE_LANGUAGE:C>:-Werror=implicit-function-declaration>
 	)
-	add_compile_options(-ffunction-sections -fdata-sections)
 
 	set (CMAKE_CXX_STANDARD 14)
 
-	set(CMAKE_C_FLAGS_RELEASE      "-g -O3")
-	#set(CMAKE_C_FLAGS_DEBUG        "-g -O1 -ggdb -fsanitize=address -fno-omit-frame-pointer -lasan")
-	#set(CMAKE_C_FLAGS_DEBUG        "-g -O1 -ggdb -fsanitize=thread -fno-omit-frame-pointer")
-	set(CMAKE_C_FLAGS_DEBUG        "-g -O1 -ggdb")
-	set(CMAKE_C_FLAGS_PROFILING    "-g -O1 -pg")
-	set(CMAKE_C_FLAGS_COVERAGE     "-g -O1 --coverage")
+	set(FORTIFY    "-fstack-protector-strong -fasynchronous-unwind-tables -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3")
+	#set(SANITIZE   "-fno-omit-frame-pointer -fsanitize=address")
+	#set(SANITIZE   "-fno-omit-frame-pointer -fsanitize=thread")
+	set(PROTECTION   "${FORTIFY} ${SANITIZE}")
+	set(NOPROTECTION "-U_FORTIFY_SOURCE")
+	set(CMAKE_C_FLAGS_PROFILING    "-O2 -pg ${NOPROTECTION}")
+	set(CMAKE_C_FLAGS_DEBUG        "-O0 ${PROTECTION}")
+	set(CMAKE_C_FLAGS_RELEASE      "-O3 -DNDEBUG i${NOPROTECTION}")
+	set(CMAKE_C_FLAGS_COVERAGE     "-O2 --coverage ${NOPROTECTION}")
 
 	# for tools use
 	set(CMAKE_EXPORT_COMPILE_COMMANDS on)
