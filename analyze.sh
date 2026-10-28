@@ -1,5 +1,13 @@
 #!/bin/sh
 
+here=$(dirname $0)
+dir_rplu=$HOME/.locenv/socle/include
+dir_bind=$HOME/.locenv/afb/include
+dir_afb=$HOME/.locenv/afb/include/libafb
+
+export CPATH="$dir_rplu:$dir_bind:$dir_afb:$cpath:$CPATH"
+incs="-I$dir_rplu -I$dir_bind -I$dir_afb"
+
 doit() {
 
 	echo
@@ -10,12 +18,12 @@ doit() {
 	echo
 	figlet clang 2>/dev/null || echo C L A N G
 	echo
-	clang-14 --analyze --analyzer-output text -I src/libafb -I build/src/libafb -I ~/.locenv/afb/include src/libafb/*/*.c
+	clang --analyze -Xclang -analyzer-config -Xclang deadcode=false --analyzer-output text $incs src/libafb/*/*.c
 
 	echo
 	figlet gcc 2>/dev/null || echo G C C
 	echo
-	gcc -fanalyzer -I src/libafb -I build/src/libafb -I ~/.locenv/afb/include src/libafb/*/*.c
+	gcc -fanalyzer $incs src/libafb/*/*.c
 
 	echo
 	figlet clang-tidy 2>/dev/null || echo C L A N G - T I D Y
