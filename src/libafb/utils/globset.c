@@ -286,7 +286,7 @@ int globset_add(
 	ph->hash = hash;
 	ph->handler.callback = callback;
 	ph->handler.closure = closure;
-	strcpy(ph->handler.pattern, pat);
+	strcpy((char*)ph->handler.pattern, pat);
 	*pph = ph;
 	if (hash)
 		set->count++;

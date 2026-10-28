@@ -32,7 +32,7 @@ struct globset_handler
 	void *closure;
 
 	/* the pattern */
-	char pattern[];
+	const char pattern[];
 };
 
 struct globset;
