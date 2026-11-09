@@ -1,3 +1,9 @@
+version 5.xxx
+-------------
+
+  change
+   - removal of useles file afb-legacy.h
+
 version 5.7.6
 -------------
 
