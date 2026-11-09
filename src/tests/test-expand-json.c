@@ -46,21 +46,26 @@ char input[] = "{ \"key\": [ { \"$ref\": \"$valref\" }, 5, true, 0 ], \"item\": 
 char *vars[] = { "valref=toto", "valitem=HELLO", "toto=item", NULL };
 char output[] = "{ \"key\": [ \"toto\", 5, true, 0 ], \"item\": \"xHELLOx\" }";
 
-void printpath(rp_jsonc_expand_path_t path, struct json_object* object)
+void ppath(const rp_jsonc_path_t *path)
 {
-	int i, n = rp_jsonc_expand_path_length(path);
-
-	printf("ROOT");
-	for (i = 0 ; i < n ; i++) {
-		if (rp_jsonc_expand_path_is_array(path, i))
-			printf("[%d]", (int)rp_jsonc_expand_path_index(path, i));
+	if (path == NULL || path->parent == NULL)
+		printf("ROOT");
+	else {
+		ppath(path->parent);
+		if (path->key == NULL)
+			printf("[%d]", (int)path->index);
 		else
-			printf(".%s", rp_jsonc_expand_path_key(path, i));
+			printf(".%s", path->key);
 	}
+}
+
+void printpath(rp_jsonc_path_t *path, struct json_object *object)
+{
+	ppath(path);
 	printf(" = %s\n", json_object_get_string(object));
 }
 
-struct json_object *expobj(void *closure, struct json_object* object, rp_jsonc_expand_path_t path)
+struct json_object *expobj(void *closure, struct json_object* object, rp_jsonc_path_t *path)
 {
 	struct json_object *ref;
 
@@ -71,7 +76,7 @@ struct json_object *expobj(void *closure, struct json_object* object, rp_jsonc_e
 	return object;
 }
 
-struct json_object *expstr(void *closure, struct json_object* object, rp_jsonc_expand_path_t path)
+struct json_object *expstr(void *closure, struct json_object* object, rp_jsonc_path_t *path)
 {
 	char *trf;
 
