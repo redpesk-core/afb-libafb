@@ -37,6 +37,8 @@ set(LIBAFB_SOVERSION "6")
 set(LIBAFBCLI_VERSION "6.0")
 set(LIBAFBCLI_SOVERSION "6")
 
+set(RP_UTILS_VERSION    0.4.3)
+set(AFB_BINDING_VERSION 4.3.1)
 ###########################################################################
 ## possible settings
 option(WITH_SYSTEMD               "Require use of libsystemd"              ON)
@@ -258,7 +260,7 @@ else(ZEPHYR_BASE)
 	find_package(Threads)
 	include(CTest)
 
-	PKG_CHECK_MODULES(afb-binding REQUIRED afb-binding>=4.2.0)
+	PKG_CHECK_MODULES(afb-binding REQUIRED afb-binding>=${AFB_BINDING_VERSION})
 
 	if (NOT WITHOUT_JSON_C)
 		PKG_CHECK_MODULES(json-c REQUIRED json-c)
@@ -267,12 +269,12 @@ else(ZEPHYR_BASE)
 
 	if(WITH_RPUTILS_STATIC)
 		PKG_CHECK_MODULES(librp-utils REQUIRED
-				librp-utils-core-static>=0.2.3
+				librp-utils-core-static>=${RP_UTILS_VERSION}
 				librp-utils-file-static
 				librp-utils-json-c-static)
 	else()
 		PKG_CHECK_MODULES(librp-utils REQUIRED
-				librp-utils-core>=0.2.3
+				librp-utils-core>=${RP_UTILS_VERSION}
 				librp-utils-file
 				librp-utils-json-c)
 	endif()
