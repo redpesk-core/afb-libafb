@@ -523,10 +523,10 @@ struct afb_wsj1 *afb_ws_client_connect_wsj1(struct sd_event *eloop, const char *
 
 static int sockopenpref(int *pfd, const char *uri, int server, const char *prefix, const char *scheme)
 {
-	int mfd, fd;
+	int fd;
 	size_t len = 0;
 #if WITH_GNUTLS
-	int tls = 0;
+	int mfd, tls = 0;
 #endif
 
 	if (prefix == NULL)
