@@ -580,7 +580,7 @@ afb_req_common_process_on_behalf(
 		return;
 	}
 
-	rc = afb_cred_import(&cred, import);
+	rc = afb_cred_import(req->credentials, &cred, import);
 	if (rc < 0) {
 		RP_ERROR("Can't import on behalf credentials: %m");
 	}

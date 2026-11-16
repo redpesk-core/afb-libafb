@@ -192,18 +192,18 @@ const char *afb_cred_export(struct afb_cred *cred)
 	return cred->exported;
 }
 
-int afb_cred_import(struct afb_cred **cred, const char *string)
+int afb_cred_import(struct afb_cred *cred, struct afb_cred **importedcred, const char *string)
 {
 	int rc, uid, gid, pid, pos;
 
 	pos = -1;
 	rc = sscanf(string, import_format, &uid, &gid, &pid, &pos);
 	if (rc != 3 || pos < 0) {
-		*cred = NULL;
+		*importedcred = NULL;
 		return X_EINVAL;
 
 	}
-	return afb_cred_create(cred, (uid_t)uid, (gid_t)gid, (pid_t)pid, &string[pos]);
+	return afb_cred_create(importedcred, (uid_t)uid, (gid_t)gid, (pid_t)pid, &string[pos]);
 }
 
 #endif

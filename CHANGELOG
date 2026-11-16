@@ -4,6 +4,7 @@ version 5.xxx
   change
    - removal of useles file afb-legacy.h
    - adaptation of test to new librp-utils
+   - improvement of afb_cred_import
 
 version 5.7.6
 -------------

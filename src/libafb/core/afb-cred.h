@@ -51,6 +51,6 @@ extern struct afb_cred *afb_cred_addref(struct afb_cred *cred);
 extern void afb_cred_unref(struct afb_cred *cred);
 
 extern const char *afb_cred_export(struct afb_cred *cred);
-extern int afb_cred_import(struct afb_cred **cred, const char *string);
+extern int afb_cred_import(struct afb_cred *cred, struct afb_cred **importedcred, const char *string);
 
 #endif
