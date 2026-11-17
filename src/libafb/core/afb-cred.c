@@ -53,11 +53,42 @@
 #if !defined(DEFAULT_PEERCRED_PID)
 #  define DEFAULT_PEERCRED_PID 0  /* no process */
 #endif
+#if !defined(RESOLVE_NAMESPACES)
+#  define RESOLVE_NAMESPACES 1
+#endif
 
 static char export_format[] = "%lx:%lx:%lx-%s";
 static char import_format[] = "%lx:%lx:%lx-%n";
 
 static struct afb_cred *current;
+
+#if RESOLVE_NAMESPACES
+static unsigned long mapid(pid_t pid, const char *file, unsigned long id)
+{
+	unsigned long from, to, count, delta, result = id;
+	FILE *fp;
+	char path[80];
+	int rc;
+
+	rc = snprintf(path, sizeof path, "/proc/%lu/%s", (long unsigned)pid, file);
+	if (rc > 0 && rc < (int)sizeof path) {
+		fp = fopen(path, "r");
+		if (fp != NULL) {
+			while (3 == fscanf(fp, " %lu %lu %lu\n", &from, &to, &count)) {
+				if (from <= id) {
+					delta = id - from;
+					if (delta < count) {
+						result = to + delta;
+						break;
+					}
+				}
+			}
+			fclose(fp);
+		}
+	}
+	return result;
+}
+#endif
 
 static struct afb_cred *mkcred(uid_t uid, gid_t gid, pid_t pid, const char *label, size_t size)
 {
@@ -95,6 +126,8 @@ static struct afb_cred *mkcred(uid_t uid, gid_t gid, pid_t pid, const char *labe
 	}
 	return cred;
 }
+
+
 
 static struct afb_cred *mkcurrent()
 {
@@ -204,6 +237,12 @@ int afb_cred_import(struct afb_cred *cred, struct afb_cred **importedcred, const
 		return X_EINVAL;
 
 	}
+#if RESOLVE_NAMESPACES
+	if (cred != NULL) {
+		uid = mapid(cred->pid, "uid_map", uid);
+		gid = mapid(cred->pid, "gid_map", gid);
+	}
+#endif
 	return afb_cred_create(importedcred, (uid_t)uid, (gid_t)gid, (pid_t)pid, &string[pos]);
 }
 
