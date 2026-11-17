@@ -1,6 +1,9 @@
 version 5.xxx
 -------------
 
+  fix
+   - ensure transmission of credentials on RPC protocol (#9600)
+
   change
    - removal of useles file afb-legacy.h
    - adaptation of test to new librp-utils

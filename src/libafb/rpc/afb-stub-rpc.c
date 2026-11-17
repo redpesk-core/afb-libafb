@@ -902,7 +902,10 @@ static int send_call_request_v3(
 		request.verb.length = (uint16_t)(1 + strlen(verbname));
 		request.session.id = sessionid;
 		request.token.id = tokenid;
-		request.creds.length = usrcreds ? (uint16_t)(1 + strlen(usrcreds)) : 0;
+		if (usrcreds != NULL) {
+			request.creds.data = usrcreds;
+			request.creds.length = (uint16_t)(1 + strlen(usrcreds));
+		}
 		rc = afb_rpc_v3_code_call_request(&stub->coder, &request, &valarr);
 		if (rc >= 0) {
 			afb_data_array_addref(nparams, params);
