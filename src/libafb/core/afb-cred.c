@@ -54,8 +54,8 @@
 #  define DEFAULT_PEERCRED_PID 0  /* no process */
 #endif
 
-static char export_format[] = "%x:%x:%x-%s";
-static char import_format[] = "%x:%x:%x-%n";
+static char export_format[] = "%lx:%lx:%lx-%s";
+static char import_format[] = "%lx:%lx:%lx-%n";
 
 static struct afb_cred *current;
 
@@ -182,9 +182,9 @@ const char *afb_cred_export(struct afb_cred *cred)
 	if (!cred->exported) {
 		rc = asprintf((char**)&cred->exported,
 			export_format,
-				(int)cred->uid,
-				(int)cred->gid,
-				(int)cred->pid,
+				(unsigned long)cred->uid,
+				(unsigned long)cred->gid,
+				(unsigned long)cred->pid,
 				cred->label);
 		if (rc < 0)
 			cred->exported = NULL;
@@ -194,7 +194,8 @@ const char *afb_cred_export(struct afb_cred *cred)
 
 int afb_cred_import(struct afb_cred *cred, struct afb_cred **importedcred, const char *string)
 {
-	int rc, uid, gid, pid, pos;
+	int rc, pos;
+	unsigned long uid, gid, pid;
 
 	pos = -1;
 	rc = sscanf(string, import_format, &uid, &gid, &pid, &pos);
