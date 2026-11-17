@@ -229,21 +229,30 @@ int afb_cred_import(struct afb_cred *cred, struct afb_cred **importedcred, const
 {
 	int rc, pos;
 	unsigned long uid, gid, pid;
+	uid_t $uid;
+	gid_t $gid;
+	pid_t $pid;
 
 	pos = -1;
 	rc = sscanf(string, import_format, &uid, &gid, &pid, &pos);
-	if (rc != 3 || pos < 0) {
-		*importedcred = NULL;
-		return X_EINVAL;
-
-	}
+	if (rc == 3 && pos > 0) {
 #if RESOLVE_NAMESPACES
-	if (cred != NULL) {
-		uid = mapid(cred->pid, "uid_map", uid);
-		gid = mapid(cred->pid, "gid_map", gid);
-	}
+		if (cred != NULL) {
+			uid = mapid(cred->pid, "uid_map", uid);
+			gid = mapid(cred->pid, "gid_map", gid);
+		}
 #endif
-	return afb_cred_create(importedcred, (uid_t)uid, (gid_t)gid, (pid_t)pid, &string[pos]);
+		$uid = (uid_t)uid;
+		$gid = (gid_t)uid;
+		$pid = (pid_t)uid;
+		if (uid == (unsigned long)$uid
+		 && gid == (unsigned long)$gid
+		 && pid == (unsigned long)$pid)
+			return afb_cred_create(importedcred,
+			                       $uid, $gid, $pid, &string[pos]);
+	}
+	*importedcred = NULL;
+	return X_EINVAL;
 }
 
 #endif
