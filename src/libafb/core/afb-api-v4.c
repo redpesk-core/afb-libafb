@@ -332,8 +332,8 @@ afb_api_v4_verb_search(
 				verb = NULL;
 				break;
 			}
-			if (verb->glob) {
-				if (glob && match_glob_pattern(verb, name) == 0)
+			if (verb->glob && glob) {
+				if (match_glob_pattern(verb, name) == 0)
 					break;
 			}
 			else {
