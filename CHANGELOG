@@ -8,6 +8,7 @@ version 5.xxx
    - removal of useles file afb-legacy.h
    - adaptation of test to new librp-utils
    - improvement of afb_cred_import
+   - info default implementation outputs simple verbs as strings
 
 version 5.7.6
 -------------

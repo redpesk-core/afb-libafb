@@ -196,7 +196,7 @@ int afb_info_add_verb(
 	const struct afb_auth *auth,
 	unsigned glob
 ) {
-	int rc = X_EINVAL;
+	int empty, rc = X_EINVAL;
 
 	if (verbname == NULL)
 		goto end;
@@ -221,28 +221,37 @@ int afb_info_add_verb(
 		goto end;
 	}
 
+	/* is there some specific item or is it  empty of it ? */
+	empty = verbinfo == NULL && !glob && auth == NULL
+		&& (session & (AFB_SESSION_CLOSE | AFB_SESSION_LOA_MASK | AFB_SESSION_CHECK)) == 0;
+
 	/* enter dictionary */
-	putstr(info, "{\"name\":\"", false);
+	if (!empty)
+		putstr(info, "{\"name\":", false);
+
+	putstr(info, "\"", false);
 	putstr(info, verbname, true);
 	putstr(info, "\"", false);
 
-	if (verbinfo != NULL) {
-		putstr(info, ",\"info\":\"", false);
-		putstr(info, verbinfo, true);
-		putstr(info, "\"", false);
-	}
-	if (glob)
-		putstr(info, ",\"glob\":true", false);
-	if (session & AFB_SESSION_CLOSE)
-		putstr(info, ",\"session-close\":true", false);
+	if (!empty) {
+		if (verbinfo != NULL) {
+			putstr(info, ",\"info\":\"", false);
+			putstr(info, verbinfo, true);
+			putstr(info, "\"", false);
+		}
+		if (glob)
+			putstr(info, ",\"glob\":true", false);
+		if (session & AFB_SESSION_CLOSE)
+			putstr(info, ",\"session-close\":true", false);
 
-	session &= AFB_SESSION_LOA_MASK | AFB_SESSION_CHECK;
-	if (auth != NULL || session != 0) {
-		putstr(info, ",\"auth\":\"", false);
-		putauth(info, auth, session);
-		putstr(info, "\"", false);
+		session &= AFB_SESSION_LOA_MASK | AFB_SESSION_CHECK;
+		if (auth != NULL || session != 0) {
+			putstr(info, ",\"auth\":\"", false);
+			putauth(info, auth, session);
+			putstr(info, "\"", false);
+		}
+		putstr(info, "}", false);
 	}
-	putstr(info, "}", false);
 	rc = 0;
 
 end:
