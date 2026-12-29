@@ -114,7 +114,7 @@ static inline void afb_req_v3_unref(struct afb_req_v3 *req)
 {
 	struct afb_req_common *comreq;
 
-	if (!__atomic_sub_fetch(&req->refcount, 1, __ATOMIC_RELAXED)) {
+	if (!__atomic_sub_fetch(&req->refcount, 1, __ATOMIC_ACQ_REL)) {
 		comreq = req->comreq;
 		json_object_put(req->json);
 		free(req);

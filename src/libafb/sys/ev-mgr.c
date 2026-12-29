@@ -479,7 +479,7 @@ struct ev_fd *ev_fd_addref(struct ev_fd *efd)
 
 void ev_fd_unref(struct ev_fd *efd)
 {
-	if (efd && !__atomic_sub_fetch(&efd->refcount, 1, __ATOMIC_RELAXED)) {
+	if (efd && !__atomic_sub_fetch(&efd->refcount, 1, __ATOMIC_ACQ_REL)) {
 #if WITH_EPOLL
 		if (efd->is_active && efd->is_set) {
 			int rc = epoll_ctl(efd->mgr->epollfd, EPOLL_CTL_DEL, efd->fd, 0);

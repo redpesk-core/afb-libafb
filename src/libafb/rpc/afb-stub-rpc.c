@@ -480,7 +480,7 @@ static struct inblock *inblock_addref(struct inblock *inblock)
 
 static void inblock_unref(struct inblock *inblock)
 {
-	if (__atomic_sub_fetch(&inblock->refcount, 1, __ATOMIC_RELAXED) == 0) {
+	if (__atomic_sub_fetch(&inblock->refcount, 1, __ATOMIC_ACQ_REL) == 0) {
 		struct afb_stub_rpc *stub = inblock->stub;
 		if (stub->callbacks.dispose)
 			stub->callbacks.dispose(stub->callbacks.closure, inblock->data, inblock->size);
