@@ -180,7 +180,7 @@ struct afb_ws_json1 *afb_ws_json1_addref(struct afb_ws_json1 *ws)
 
 void afb_ws_json1_unref(struct afb_ws_json1 *ws)
 {
-	if (!__atomic_sub_fetch(&ws->refcount, 1, __ATOMIC_RELAXED)) {
+	if (!__atomic_sub_fetch(&ws->refcount, 1, __ATOMIC_ACQ_REL)) {
 		afb_evt_listener_unref(ws->listener);
 		afb_wsj1_unref(ws->wsj1);
 		if (ws->cleanup != NULL)

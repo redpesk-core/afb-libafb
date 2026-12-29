@@ -104,7 +104,7 @@ void afb_req_v4_unref(struct afb_req_v4 *reqv4)
 {
 	struct afb_req_common *comreq;
 
-	if (!__atomic_sub_fetch(&reqv4->refcount, 1, __ATOMIC_RELAXED)) {
+	if (!__atomic_sub_fetch(&reqv4->refcount, 1, __ATOMIC_ACQ_REL)) {
 		comreq = reqv4->comreq;
 		if (reqv4->user.freecb)
 			reqv4->user.freecb(reqv4->user.data);

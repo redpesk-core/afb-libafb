@@ -303,7 +303,7 @@ static
 void
 job_evt_broadcast_unref(struct job_evt_broadcast *jb)
 {
-	if (!__atomic_sub_fetch(&jb->refcount, 1, __ATOMIC_RELAXED)) {
+	if (!__atomic_sub_fetch(&jb->refcount, 1, __ATOMIC_ACQ_REL)) {
 		afb_data_array_unref(jb->ev.data.nparams, jb->ev.data.params);
 		x_mutex_destroy(&jb->mutex);
 		free(jb);

@@ -191,7 +191,7 @@ struct afb_cred *afb_cred_addref(struct afb_cred *cred)
 
 void afb_cred_unref(struct afb_cred *cred)
 {
-	if (cred && !__atomic_sub_fetch(&cred->refcount, 1, __ATOMIC_RELAXED)) {
+	if (cred && !__atomic_sub_fetch(&cred->refcount, 1, __ATOMIC_ACQ_REL)) {
 		if (cred == current)
 			cred->refcount = 1;
 		else {
